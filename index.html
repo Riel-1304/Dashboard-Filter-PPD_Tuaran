@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Blok Daif PPD Tuaran</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head><body>
+<aside class="side">
+<img class="lg" src="logo.png" alt="Logo Pejabat Pendidikan Daerah Tuaran">
+<div class="lb">Paparan</div>
+<nav id="tabs">
+<button data-t="ringkasan" class="on"><i>▦</i>Ringkasan</button>
+<button data-t="kategori"><i>◔</i>Kategori</button>
+<button data-t="kediaman"><i>⌂</i>Kediaman</button>
+<button data-t="sekolah"><i>▤</i>Sekolah</button>
+<button data-t="senarai"><i>☰</i>Senarai Blok</button>
+</nav>
+<div class="lb">Maklumat</div>
+<div class="inf"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg>Skala 4 hingga 6</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Hanya PPD Tuaran</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>EMIS 02/12/2026</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Verifikasi daif PPD 2026</span></div>
+<div class="gs"><span id="af">0 / 7</span> penapis aktif</div>
+<div class="ft"><span>Skop RMK12 dan RMK13</span><button id="reset">Set semula</button></div>
+</aside>
+<main>
+<header><h1>Analitik blok bangunan</h1><p id="sum" class="sum"></p><p class="hint">Pilih penapis di bawah. Semua kad dan carta akan berubah. Letakkan kursor pada carta untuk lihat nilai.</p></header>
+<section class="filters">
+<div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="text" autocomplete="off" placeholder="Cari nama sekolah"><button id="qx" title="Padam carian" hidden>×</button><div id="sg" hidden></div></div>
+<div class="fl"><i>◫</i>Skala<select id="fSkala"><option value="">Semua</option><option>4</option><option>5</option><option>6</option></select></div>
+<div class="fl"><i>◔</i>Kategori<select id="fKat"></select></div>
+<div class="fl"><i>⌂</i>Kediaman<select id="fKed"><option value="">Semua</option><option value="ked">Kuarters / Asrama sahaja</option><option value="bukan">Bukan kediaman</option></select></div>
+<div class="fl"><i>✓</i>Status RMK<select id="fRmk"><option value="">Semua</option><option value="Ya">Sudah lulus RMK</option><option value="Tidak">Belum lulus RMK</option></select></div>
+<div class="fl"><i>➜</i>Hala tuju<select id="fTuju"></select></div>
+<div class="fl"><i>◷</i>Tahun bina<select id="fThn"><option value="">Semua tahun</option></select></div></section>
+<section class="kpis" id="kpis"></section>
+<section class="card sch"><h3>Sekolah yang sepadan <span id="sc"></span></h3><div id="chips"></div></section>
+<section id="ringkasan" class="pane on grid">
+<div class="card wide"><h3>Blok mengikut tahun bina</h3><p class="sub">Bilangan blok mengikut tahun dibina (setiap 5 tahun). Klik satu tempoh pada carta untuk lihat sekolah dalam tempoh itu. Klik sekali lagi untuk kosongkan.</p><b class="big" id="tot"></b><canvas id="c10"></canvas></div>
+<div class="card"><h3>Blok mengikut skala</h3><p class="sub">Bilangan blok bagi setiap skala.</p><canvas id="c1"></canvas></div>
+<div class="card"><h3>Status RMK (blok)</h3><p class="sub">Hijau = sudah lulus RMK. Biru = belum lulus RMK.</p><canvas id="c2"></canvas></div>
+<div class="card wide"><h3>Hala tuju daif mengikut skala</h3><p class="sub">Tindakan yang dicadang bagi blok, dipecahkan mengikut skala.</p><canvas id="c3"></canvas></div></section>
+<section id="kategori" class="pane grid">
+<div class="card"><h3>Pecahan kategori</h3><p class="sub">Jenis blok: bilik darjah, pentadbiran, kediaman dan lain-lain.</p><canvas id="c4"></canvas></div>
+<div class="card"><h3>Kategori mengikut skala</h3><p class="sub">Setiap jenis blok dipecahkan mengikut skala.</p><canvas id="c5"></canvas></div></section>
+<section id="kediaman" class="pane grid">
+<div class="card"><h3>Kuarters/Rumah Guru dan Asrama mengikut skala</h3><p class="sub">Bilangan kuarters/rumah guru dan asrama bagi setiap skala.</p><canvas id="c6"></canvas></div>
+<div class="card"><h3>Status RMK blok kediaman</h3><p class="sub">Hijau = sudah lulus RMK. Biru = belum lulus RMK.</p><canvas id="c7"></canvas></div></section>
+<section id="sekolah" class="pane grid">
+<div class="card"><h3>Sekolah dengan blok terbanyak</h3><p class="sub">10 sekolah dengan blok paling banyak. Bar lebih panjang = lebih banyak blok.</p><div id="top"></div></div>
+<div class="card"><h3>Bilangan sekolah mengikut jumlah blok</h3><p class="sub">Contoh: bar "1 blok" ialah bilangan sekolah yang hanya ada 1 blok.</p><canvas id="c9"></canvas></div></section>
+<section id="senarai" class="pane"><div class="card"><h3>Senarai blok <span id="cnt"></span></h3><div class="tw"><table id="tbl"></table></div></div></section>
+<details class="gl"><summary>Maksud istilah</summary><ul>
+<li><b>Blok</b>: satu bangunan dalam rekod EMIS.</li>
+<li><b>Lulus RMK</b>: blok atau sekolah yang projeknya sudah diluluskan dalam RMK12 atau RMK13.</li>
+<li><b>Dicadang RMK</b>: blok yang disahkan daif dan dicadang untuk diangkat dalam RMK.</li>
+<li><b>Kediaman</b>: kuarters/rumah guru dan asrama.</li>
+<li><b>Skala 4 hingga 6</b>: pengelasan blok dalam rekod EMIS.</li></ul></details>
+</main>
+<script src="data.js"></script><script src="app.js"></script>
+</body></html>
