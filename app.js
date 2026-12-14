@@ -1,7 +1,7 @@
 const C=['#3b82f6','#10b981','#f59e0b','#a855f7','#f43f5e','#22d3ee','#fb923c','#94a3b8'],SC=['#f59e0b','#10b981','#3b82f6'],KC=['#10b981','#3b82f6'];
-Chart.defaults.color='#8a8a92';Chart.defaults.borderColor='#26262b';Chart.defaults.plugins.legend.position='bottom';Chart.defaults.font.family='Inter,"Segoe UI",system-ui,sans-serif';
-Chart.defaults.plugins.tooltip.backgroundColor='#1c1c20';Chart.defaults.plugins.tooltip.borderColor='#33333a';Chart.defaults.plugins.tooltip.borderWidth=1;Chart.defaults.plugins.tooltip.padding=10;Chart.defaults.plugins.tooltip.cornerRadius=10;Chart.defaults.plugins.legend.labels.usePointStyle=true;Chart.defaults.plugins.legend.labels.boxWidth=8;
-Chart.register({id:'ch',afterDraw(c){const a=c.tooltip&&c.tooltip._active;if(c.config.type=='line'&&a&&a.length){const x=a[0].element.x,{top,bottom}=c.chartArea,g=c.ctx;g.save();g.beginPath();g.moveTo(x,top);g.lineTo(x,bottom);g.strokeStyle='#52525b';g.lineWidth=1;g.stroke();g.restore()}}});
+Chart.defaults.color='#5b6475';Chart.defaults.borderColor='#e3e8f2';Chart.defaults.plugins.legend.position='bottom';Chart.defaults.font.family='Inter,"Segoe UI",system-ui,sans-serif';
+Chart.defaults.plugins.tooltip.backgroundColor='#0f2347';Chart.defaults.plugins.tooltip.titleColor='#ffffff';Chart.defaults.plugins.tooltip.bodyColor='#e8eefc';Chart.defaults.plugins.tooltip.borderColor='#0f2347';Chart.defaults.plugins.tooltip.borderWidth=1;Chart.defaults.plugins.tooltip.padding=10;Chart.defaults.plugins.tooltip.cornerRadius=10;Chart.defaults.plugins.legend.labels.usePointStyle=true;Chart.defaults.plugins.legend.labels.boxWidth=8;
+Chart.register({id:'ch',afterDraw(c){const a=c.tooltip&&c.tooltip._active;if(c.config.type=='line'&&a&&a.length){const x=a[0].element.x,{top,bottom}=c.chartArea,g=c.ctx;g.save();g.beginPath();g.moveTo(x,top);g.lineTo(x,bottom);g.strokeStyle='#94a3b8';g.lineWidth=1;g.stroke();g.restore()}}});
 let SEL=null;const $=id=>document.getElementById(id),KED=['Kuarters/Rumah Guru','Asrama'];
 const uniq=k=>[...new Set(DATA.map(d=>d[k]))].sort();
 const opt=(el,arr)=>el.innerHTML='<option value="">Semua</option>'+arr.map(a=>`<option>${a}</option>`).join('');
@@ -13,13 +13,14 @@ const charts={};
 const grad=(base,h)=>ctx=>{const col=Array.isArray(base)?base[(ctx.dataIndex||0)%base.length]:base,a=ctx.chart.chartArea;if(!a)return col;
   const g=ctx.chart.ctx.createLinearGradient(h?a.left:0,h?0:a.top,h?a.right:0,h?0:a.bottom);
   h?(g.addColorStop(0,col+'88'),g.addColorStop(1,col)):(g.addColorStop(0,col),g.addColorStop(1,col+'55'));return g};
+const wrap=t=>{if(String(t).length<=12)return t;const L=[];let c='';String(t).split(' ').forEach(x=>{if(c&&(c+' '+x).length>12){L.push(c);c=x}else c=(c+' '+x).trim()});L.push(c);return L};
 function draw(id,type,labels,sets,o={}){
   charts[id]&&charts[id].destroy();
   const pie=type=='doughnut';
-  charts[id]=new Chart($(id),{type,data:{labels,datasets:sets.map((s,i)=>({label:s.l,data:s.d,backgroundColor:pie?(o.pc||C):(sets.length==1?grad(o.pc||C,o.h):(o.sc?SC[i]:(s.c||C[i]))),borderColor:pie?'#161618':undefined,borderRadius:pie?0:5,maxBarThickness:34}))},
+  charts[id]=new Chart($(id),{type,data:{labels:(pie||o.h)?labels:labels.map(wrap),datasets:sets.map((s,i)=>({label:s.l,data:s.d,backgroundColor:pie?(o.pc||C):(sets.length==1?grad(o.pc||C,o.h):(o.sc?SC[i]:(s.c||C[i]))),borderColor:pie?'#ffffff':undefined,borderRadius:pie?0:5,maxBarThickness:34}))},
   options:{indexAxis:o.h?'y':'x',responsive:true,plugins:{legend:{display:pie||sets.length>1,position:pie?'right':'bottom'},
   tooltip:{callbacks:{label:c=>` ${c.dataset.label?c.dataset.label+': ':''}${c.label&&pie?c.label+': ':''}${c.raw} blok`}}},
-  scales:pie?{}:{x:{stacked:!!o.s,grid:{display:false}},y:{stacked:!!o.s,beginAtZero:true,ticks:{precision:0}}}}});
+  scales:pie?{}:{x:{stacked:!!o.s,grid:{display:false},ticks:{maxRotation:0,minRotation:0,autoSkip:false}},y:{stacked:!!o.s,beginAtZero:true,ticks:{precision:0}}}}});
 }
 function filtered(noY){
   const [ya,yb]=(noY?'':$('fThn').value).split('-').map(Number),s=$('fSkala').value,k=$('fKat').value,e=$('fKed').value,r=$('fRmk').value,t=$('fTuju').value;
@@ -58,12 +59,12 @@ function render(){
   const yr=filtered(true).filter(d=>d.thn),selB=+($('fThn').value.split('-')[0])||0,bins=BINS;
   charts.c10&&charts.c10.destroy();
   const inBin=(y,f)=>yr.filter(d=>d.thn>=y&&d.thn<y+5&&f(d)).length,pr=c=>bins[c.dataIndex]==selB?6:0;
-  const ln=(l,f,col)=>({label:l,data:bins.map(y=>inBin(y,f)),borderColor:col,backgroundColor:col,borderWidth:1.6,tension:.3,pointRadius:pr,pointBackgroundColor:'#fff',pointHoverRadius:5});
+  const ln=(l,f,col)=>({label:l,data:bins.map(y=>inBin(y,f)),borderColor:col,backgroundColor:col,borderWidth:1.6,tension:.3,pointRadius:pr,pointBackgroundColor:c=>bins[c.dataIndex]==selB&&selB?'#fff':col,pointBorderColor:col,pointBorderWidth:2,pointHoverRadius:5});
   charts.c10=new Chart($('c10'),{type:'line',data:{labels:bins.map(y=>y+'-'+(y+4)),datasets:[ln('Semua blok',()=>1,'#3b82f6'),ln('Belum lulus RMK',d=>d.rmk=='Tidak','#1d4ed8')]},
    options:{interaction:{mode:'index',intersect:false},
     onClick:(e,el,ch)=>{const p=ch.getElementsAtEventForMode(e,'index',{intersect:false},true);if(!p.length)return;const v=bins[p[0].index]+'-'+(bins[p[0].index]+4);$('fThn').value=$('fThn').value==v?'':v;syncDD();render()},
     onHover:(e,el,ch)=>{e.native.target.style.cursor=ch.getElementsAtEventForMode(e,'index',{intersect:false},true).length?'pointer':'default'},
-    plugins:{legend:{display:true},tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+c.raw+' blok',footer:()=>'Klik untuk tapis tempoh ini'}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{precision:0},grid:{color:'#1f1f23'}}}}});
+    plugins:{legend:{display:true},tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+c.raw+' blok',footer:()=>'Klik untuk tapis tempoh ini'}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{precision:0},grid:{color:'#e8edf5'}}}}});
   $('cnt').textContent='('+R.length+')';
   $('tbl').innerHTML='<tr><th>Sekolah</th><th>Nama blok</th><th>Kategori</th><th>Skala</th><th>Tahun</th><th>RMK</th><th>Hala tuju</th></tr>'+
    R.map(d=>`<tr><td>${d.sk}</td><td>${d.blok}</td><td>${d.kat}</td><td>${d.skala}</td><td>${d.thn??'-'}</td><td><span class="tg ${d.rmk=='Ya'?'ya':'tdk'}">${d.rmk=='Ya'?'Lulus':'Belum'}</span></td><td>${d.tuju}</td></tr>`).join('');
